@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Grile Abuz și Violență Domestică</title>
+  
+  <meta name="description" content="Aplicație web interactivă de grile și teste bazată pe suportul de curs Abuz și Violență Domestică, optimizată complet pentru mobil.">
+  <meta name="theme-color" content="#09090b">
+  
+  <!-- SEO & Social Media Meta Tags -->
+  <meta property="og:title" content="Grile Abuz și Violență Domestică">
+  <meta property="og:description" content="Pregătește-te pentru examene cu teste grilă interactive și intuitive.">
+  <meta property="og:type" content="website">
+  
+  <!-- CSS Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Confetti Particle Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    
+    <!-- 1. DASHBOARD SCREEN -->
+    <main id="screen-dashboard" class="screen active">
+      <div class="hero-section">
+        <h1 class="app-title">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2h11A2.5 2.5 0 0 1 20 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+          Grile Violență
+        </h1>
+        <p class="hero-subtitle">Suport de curs: G. Irimescu – Abuz și violență domestică</p>
+      </div>
+
+      <!-- Statistics panel -->
+      <section class="glass-card">
+        <h2 class="section-title">Statisticile tale</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="stat-progress" class="stat-val">0/0</div>
+            <div class="stat-label">Învățate</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-percent" class="stat-val">0%</div>
+            <div class="stat-label">Progres</div>
+          </div>
+          <div class="stat-box" style="grid-column: span 2;">
+            <div id="stat-wrong" class="stat-val" style="color: #f43f5e;">0</div>
+            <div class="stat-label">Grile de recapitulat</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode Selector Menu -->
+      <section class="modes-section">
+        <h2 class="section-title">Alege modul de lucru</h2>
+        
+        <!-- Sequential Mode -->
+        <button id="btn-seq" class="btn-mode" onclick="startQuiz('sequential')">
+          <div class="btn-mode-info">
+            <span>Învățare în Ordine</span>
+            <span class="btn-mode-desc">Parcurge întrebările de la 1 la 100.</span>
+          </div>
+          <span class="btn-mode-badge">Start</span>
+        </button>
+
+        <!-- Shuffled/Random Mode -->
+        <button id="btn-rand" class="btn-mode" onclick="startQuiz('random')">
+          <div class="btn-mode-info">
+            <span>Test Aleatoriu</span>
+            <span class="btn-mode-desc">Întrebări amestecate pentru simulare.</span>
+          </div>
+          <span class="btn-mode-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.2);">Ameștecă</span>
+        </button>
+
+        <!-- Practice Wrong Answers -->
+        <button id="btn-review" class="btn-mode" onclick="startQuiz('review')">
+          <div class="btn-mode-info">
+            <span>Recapitulare Greșeli</span>
+            <span class="btn-mode-desc">Repetă doar întrebările la care ai greșit.</span>
+          </div>
+          <span class="btn-mode-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.2);">Recapitulează</span>
+        </button>
+      </section>
+
+      <!-- Settings and Info -->
+      <button class="btn-secondary-action" onclick="resetProgress()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        Resetează Progresul
+      </button>
+    </main>
+
+    <!-- 2. QUIZ SCREEN -->
+    <div id="screen-quiz" class="screen">
+      <header class="header-bar">
+        <div class="quiz-header">
+          <span id="q-number" style="font-weight: 600; font-size: 0.95rem;">Întrebarea 1 din 100</span>
+          <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
+            <div class="progress-container" style="flex-grow: 1;">
+              <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <span id="progress-percent" style="font-size: 0.75rem; font-weight: 500; min-width: 28px; text-align: right;">0%</span>
+          </div>
+        </div>
+        <button class="btn-icon-only" onclick="quitQuiz()" title="Renunță la test">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+
+      <!-- Question and Options Area -->
+      <section class="glass-card question-container">
+        <h2 id="question-text" class="question-text">Textul întrebării va apărea aici...</h2>
+      </section>
+
+      <section id="options-list" class="options-list">
+        <!-- Rendered dynamically in app.js -->
+      </section>
+
+      <!-- Feedbacks and Next Button Area -->
+      <footer class="quiz-footer-actions">
+        <div id="feedback-area" class="feedback-alert" style="display: none;">
+          <!-- Dynamically filled with Corect/Greșit alert messages -->
+        </div>
+        
+        <button id="btn-next" class="btn-primary" onclick="nextQuestion()" disabled>
+          Următoarea Întrebare
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </footer>
+    </div>
+
+    <!-- 3. RESULTS SCREEN -->
+    <main id="screen-results" class="screen">
+      <section class="glass-card results-card">
+        <div id="results-emoji" class="results-emoji">🏆</div>
+        <h1 id="results-title" class="score-title">Felicitări!</h1>
+        <p id="results-subtitle" class="score-subtitle">Ai finalizat testul cu succes.</p>
+
+        <!-- Circle score indicator -->
+        <div class="circular-score">
+          <span id="results-percent" class="score-percent">85%</span>
+          <span id="results-ratio" class="score-ratio">17 din 20 corecte</span>
+        </div>
+
+        <!-- Correct vs Incorrect count details -->
+        <div class="results-stats-row">
+          <div class="results-stat">
+            <span id="results-correct" class="results-stat-val success">17</span>
+            <span class="results-stat-label">Corecte</span>
+          </div>
+          <div class="results-stat">
+            <span id="results-wrong" class="results-stat-val error">3</span>
+            <span class="results-stat-label">Greșite</span>
+          </div>
+        </div>
+
+        <!-- Play again or Return options -->
+        <div class="results-actions">
+          <button id="btn-retry-wrong" class="btn-primary" onclick="startQuiz('review')" style="background: var(--warning); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4); display: none;">
+            Exersează greșelile
+          </button>
+          
+          <button class="btn-primary" onclick="startQuiz(quizMode)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            Reîncepe Testul
+          </button>
+          
+          <button class="btn-secondary-action" onclick="showDashboard()" style="margin-top: 0;">
+            Meniu Principal
+          </button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- JS Scripts -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
